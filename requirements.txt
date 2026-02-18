@@ -1,0 +1,5 @@
+django>=4.2
+pillow
+face-recognition
+numpy
+opencv-python

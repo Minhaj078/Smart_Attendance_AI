@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Smart Attendance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --indigo: #4f46e5;
+      --violet: #7c3aed;
+      --bg: #0f0f1a;
+      --surface: #16162a;
+      --surface2: #1c1c30;
+      --border: rgba(255,255,255,0.08);
+      --text: #f1f5f9;
+      --muted: #64748b;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo svg { width: 20px; height: 20px; color: #fff; }
+    .brand-name { font-size: 16px; font-weight: 700; }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-user {
+      font-size: 13px; color: var(--muted);
+      background: rgba(255,255,255,0.05);
+      padding: 8px 14px; border-radius: 8px;
+    }
+    .logout-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 16px;
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.2);
+      color: #f87171; border-radius: 8px;
+      font-size: 13px; font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .logout-btn:hover { background: rgba(239,68,68,0.18); }
+    .logout-btn svg { width: 15px; height: 15px; }
+
+    /* ── Main ── */
+    main { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+    .page-title { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+    .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 36px; }
+
+    /* ── Stat cards ── */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 36px; }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .stat-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .stat-icon svg { width: 20px; height: 20px; }
+    .stat-icon.blue  { background: rgba(79,70,229,0.15); color: #818cf8; }
+    .stat-icon.green { background: rgba(16,185,129,0.15); color: var(--green); }
+    .stat-icon.red   { background: rgba(239,68,68,0.15);  color: #f87171; }
+    .stat-icon.amber { background: rgba(245,158,11,0.15); color: var(--amber); }
+
+    .stat-val { font-size: 32px; font-weight: 700; margin-bottom: 4px; }
+    .stat-val.blue  { color: #818cf8; }
+    .stat-val.green { color: var(--green); }
+    .stat-val.red   { color: #f87171; }
+    .stat-val.amber { color: var(--amber); }
+    .stat-label { font-size: 13px; color: var(--muted); }
+
+    /* ── Action cards ── */
+    .section-title { font-size: 16px; font-weight: 600; color: var(--muted); margin-bottom: 16px; text-transform: uppercase; letter-spacing: .05em; }
+
+    .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      cursor: pointer; text-decoration: none; color: var(--text);
+      display: block;
+      transition: border-color 0.2s, transform 0.2s, background 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .action-card:hover {
+      border-color: var(--indigo);
+      transform: translateY(-3px);
+      background: var(--surface2);
+    }
+    .action-card .card-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+    }
+    .action-card .card-icon svg { width: 24px; height: 24px; }
+    .action-card.primary .card-icon { background: rgba(79,70,229,0.15); color: #818cf8; }
+    .action-card.green .card-icon  { background: rgba(16,185,129,0.15); color: var(--green); }
+    .action-card.amber .card-icon  { background: rgba(245,158,11,0.15); color: var(--amber); }
+
+    .action-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+    .action-card p  { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    .arrow {
+      position: absolute; right: 24px; bottom: 24px;
+      color: var(--muted); transition: color 0.2s, transform 0.2s;
+    }
+    .action-card:hover .arrow { color: var(--indigo); transform: translateX(4px); }
+    .arrow svg { width: 18px; height: 18px; }
+
+    /* AI badge */
+    .ai-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.3);
+      color: #a78bfa;
+      font-size: 11px; font-weight: 600;
+      padding: 3px 10px; border-radius: 20px;
+      margin-top: 10px;
+    }
+    .ai-badge::before { content: '✦'; }
+
+    @media (max-width: 600px) {
+      nav { padding: 14px 16px; }
+      main { padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
+             M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2
+             m-6 9l2 2 4-4"/>
+      </svg>
+    </div>
+    <span class="brand-name">Smart Attendance</span>
+  </div>
+
+  <div class="nav-right">
+    <span class="nav-user">👤 {{ request.user.username }}</span>
+    <a href="{% url 'logout' %}" class="logout-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+      </svg>
+      Logout
+    </a>
+  </div>
+</nav>
+
+<main>
+  <h1 class="page-title">Dashboard</h1>
+  <p class="page-sub">Today's attendance overview · AI-powered insights</p>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-icon blue">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857
+               M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857
+               m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+      </div>
+      <div class="stat-val blue">{{ total_students }}</div>
+      <div class="stat-label">Total Students</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-icon green">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="stat-val green">{{ present_today }}</div>
+      <div class="stat-label">Present Today</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-icon red">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="stat-val red">{{ absent_today }}</div>
+      <div class="stat-label">Absent Today</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-icon amber">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0
+               012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0
+               012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+      </div>
+      <div class="stat-val amber">{{ attendance_rate }}%</div>
+      <div class="stat-label">Attendance Rate</div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <p class="section-title">Quick Actions</p>
+  <div class="actions">
+
+    <a href="{% url 'attendance' %}" class="action-card primary">
+      <div class="card-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <h3>Mark Attendance</h3>
+      <p>Record today's attendance manually or use AI face recognition to detect students automatically.</p>
+      <div class="ai-badge">AI Camera Mode</div>
+      <div class="arrow">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+        </svg>
+      </div>
+    </a>
+
+    <a href="{% url 'admin:index' %}" class="action-card green">
+      <div class="card-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+      </div>
+      <h3>Manage Students</h3>
+      <p>Add, update or remove students, classrooms, subjects, and faculty from the admin panel.</p>
+      <div class="arrow">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+        </svg>
+      </div>
+    </a>
+
+    <a href="{% url 'admin:backend_attendance_changelist' %}" class="action-card amber">
+      <div class="card-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586
+               a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+      </div>
+      <h3>View Reports</h3>
+      <p>Browse detailed attendance records, filter by class, subject or date range.</p>
+      <div class="arrow">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+        </svg>
+      </div>
+    </a>
+
+  </div>
+</main>
+
+</body>
+</html>

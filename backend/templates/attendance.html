@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mark Attendance — Smart Attendance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --indigo: #4f46e5;
+      --violet: #7c3aed;
+      --bg: #0f0f1a;
+      --surface: #16162a;
+      --surface2: #1c1c30;
+      --border: rgba(255,255,255,0.08);
+      --text: #f1f5f9;
+      --muted: #64748b;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo svg { width: 20px; height: 20px; color: #fff; }
+    .brand-name { font-size: 16px; font-weight: 700; }
+
+    .back-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px;
+      font-size: 13px; font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+    .back-btn svg { width: 15px; height: 15px; }
+
+    /* ── Main ── */
+    main { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+    .page-title { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+
+    /* ── Mode tabs ── */
+    .modes { display: flex; gap: 10px; margin-bottom: 24px; }
+    .mode-btn {
+      padding: 10px 20px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted);
+      font-size: 14px; font-weight: 500; font-family: 'Inter', sans-serif;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .mode-btn:hover { border-color: var(--indigo); color: var(--text); }
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      border-color: transparent; color: #fff;
+    }
+    .mode-btn svg { width: 16px; height: 16px; }
+
+    /* ── Filter card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 16px; text-transform: uppercase; letter-spacing: .05em; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; }
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text); font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none; cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    select:focus { border-color: var(--indigo); }
+    option { background: #1c1c30; }
+
+    /* ── Students list ── */
+    .list-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0; padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-header h3 { font-size: 16px; font-weight: 600; }
+    .list-header .count { color: var(--muted); font-weight: 400; font-size: 14px; }
+
+    .mark-all {
+      padding: 8px 16px;
+      background: rgba(16,185,129,0.12);
+      border: 1px solid rgba(16,185,129,0.25);
+      color: var(--green);
+      border-radius: 8px; font-size: 13px; font-weight: 500;
+      font-family: 'Inter', sans-serif; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .mark-all:hover { background: rgba(16,185,129,0.2); }
+
+    .students-list { max-height: 460px; overflow-y: auto; }
+    .students-list::-webkit-scrollbar { width: 4px; }
+    .students-list::-webkit-scrollbar-track { background: transparent; }
+    .students-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .student-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: background 0.15s;
+    }
+    .student-row:last-child { border-bottom: none; }
+    .student-row:hover { background: rgba(255,255,255,0.02); }
+
+    .student-left { display: flex; align-items: center; gap: 14px; }
+
+    .avatar {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: #fff;
+      flex-shrink: 0;
+    }
+    .student-name { font-size: 14px; font-weight: 500; }
+    .student-roll { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Toggle switch */
+    .toggle-wrap { display: flex; align-items: center; gap: 10px; }
+    .status-label { font-size: 13px; font-weight: 600; min-width: 52px; text-align: right; }
+    .status-label.p { color: var(--green); }
+    .status-label.a { color: var(--red); }
+
+    .switch { position: relative; width: 44px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0;
+      background: rgba(239,68,68,0.4);
+      border-radius: 34px; cursor: pointer;
+      transition: background 0.3s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%;
+      transition: transform 0.3s;
+    }
+    input:checked + .slider { background: rgba(16,185,129,0.7); }
+    input:checked + .slider::before { transform: translateX(20px); }
+
+    /* Empty state */
+    .empty {
+      padding: 56px 24px; text-align: center; color: var(--muted);
+    }
+    .empty svg { width: 48px; height: 48px; margin: 0 auto 12px; opacity: .3; display: block; }
+    .empty p { font-size: 14px; }
+
+    /* ── Submit bar ── */
+    .submit-bar {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      align-items: center; justify-content: space-between; gap: 20px;
+      flex-wrap: wrap;
+    }
+    .submit-bar.show { display: flex; }
+
+    .summary { display: flex; gap: 24px; }
+    .sum-item { display: flex; flex-direction: column; gap: 2px; }
+    .sum-val { font-size: 26px; font-weight: 700; }
+    .sum-val.p { color: var(--green); }
+    .sum-val.a { color: var(--red); }
+    .sum-lbl { font-size: 12px; color: var(--muted); }
+
+    .progress-wrap { flex: 1; min-width: 140px; }
+    .progress-bar {
+      height: 8px; background: rgba(255,255,255,0.08);
+      border-radius: 8px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--green); border-radius: 8px; transition: width 0.3s; }
+    .progress-lbl { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .submit-btn {
+      padding: 13px 30px;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #fff; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 600; font-family: 'Inter', sans-serif;
+      cursor: pointer; transition: opacity 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+    .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* ── AI Camera Modal ── */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px; width: 95%; max-width: 520px;
+      text-align: center;
+    }
+    .modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+    #cameraVideo {
+      width: 100%; border-radius: 12px;
+      background: #000; margin-bottom: 16px;
+    }
+
+    .modal-actions { display: flex; gap: 10px; justify-content: center; }
+    .capture-btn {
+      padding: 12px 28px;
+      background: linear-gradient(135deg, var(--green), #059669);
+      color: #fff; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 600; font-family: 'Inter', sans-serif;
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .capture-btn:hover { opacity: 0.88; }
+    .cancel-btn {
+      padding: 12px 24px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border); color: var(--muted);
+      border-radius: 10px; font-size: 14px; font-weight: 500;
+      font-family: 'Inter', sans-serif; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .cancel-btn:hover { background: rgba(255,255,255,0.1); }
+
+    .ai-result {
+      margin-top: 14px; padding: 14px; border-radius: 10px;
+      background: rgba(255,255,255,0.04); text-align: left;
+      font-size: 13px; display: none;
+    }
+    .ai-result .r-present { color: var(--green); font-weight: 600; }
+    .ai-result .r-absent  { color: var(--red); font-weight: 600; }
+
+    @media (max-width: 600px) {
+      nav { padding: 14px 16px; }
+      main { padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
+             M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2
+             m-6 9l2 2 4-4"/>
+      </svg>
+    </div>
+    <span class="brand-name">Smart Attendance</span>
+  </div>
+
+  <a href="{% url 'dashboard' %}" class="back-btn">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+    </svg>
+    Dashboard
+  </a>
+</nav>
+
+<main>
+  <h1 class="page-title">Mark Attendance</h1>
+  <p class="page-sub" id="dateLabel">Loading…</p>
+
+  <!-- Mode Tabs -->
+  <div class="modes">
+    <button class="mode-btn active" id="manualBtn" onclick="setMode('manual')">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"/>
+      </svg>
+      Manual
+    </button>
+    <button class="mode-btn" id="aiBtn" onclick="setMode('ai')">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0
+             011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+      AI Camera ✦
+    </button>
+  </div>
+
+  <!-- Form -->
+  <form method="POST" action="{% url 'attendance' %}" id="attendanceForm">
+    {% csrf_token %}
+
+    <!-- Filters -->
+    <div class="card">
+      <div class="card-title">Session Details</div>
+      <div class="grid-2">
+        <div>
+          <label for="classroom">Classroom</label>
+          <select id="classroom" name="classroom" onchange="loadStudents()" required>
+            <option value="">— Select class —</option>
+            {% for c in classrooms %}
+              <option value="{{ c.id }}">{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="subject">Subject</label>
+          <select id="subject" name="subject" required>
+            <option value="">— Select subject —</option>
+            {% for s in subjects %}
+              <option value="{{ s.id }}">{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students -->
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <div class="list-header">
+        <h3>Students <span class="count" id="countLabel"></span></h3>
+        <button type="button" class="mark-all" onclick="markAllPresent()">✓ Mark All Present</button>
+      </div>
+
+      <div class="students-list" id="studentsList">
+        <div class="empty">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857
+                 M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857
+                 m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <p>Select a classroom to load students</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit bar -->
+    <div class="submit-bar" id="submitBar">
+      <div class="summary">
+        <div class="sum-item">
+          <span class="sum-val p" id="pCount">0</span>
+          <span class="sum-lbl">Present</span>
+        </div>
+        <div class="sum-item">
+          <span class="sum-val a" id="aCount">0</span>
+          <span class="sum-lbl">Absent</span>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="progress-lbl" id="progressLbl">0% attendance rate</div>
+      </div>
+
+      <button type="submit" class="submit-btn">Submit Attendance →</button>
+    </div>
+
+  </form><!-- /form -->
+</main>
+
+<!-- ── AI Camera Modal ── -->
+<div class="modal-backdrop" id="cameraModal">
+  <div class="modal">
+    <h3>📷 AI Face Detection</h3>
+    <p>Point camera at the class. AI will auto-detect & mark attendance.</p>
+
+    <video id="cameraVideo" autoplay playsinline></video>
+    <canvas id="cameraCanvas" style="display:none"></canvas>
+
+    <div class="modal-actions">
+      <button class="capture-btn" onclick="captureAndDetect()">Detect Faces →</button>
+      <button class="cancel-btn" onclick="closeCamera()">Cancel</button>
+    </div>
+
+    <div class="ai-result" id="aiResult"></div>
+  </div>
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────
+  let attendanceState = {};  // { studentId: true/false }
+  let studentsData    = [];
+  let cameraStream    = null;
+  let currentMode     = 'manual';
+
+  // ── Init ───────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    const d = new Date();
+    document.getElementById('dateLabel').textContent =
+      d.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  });
+
+  // ── Mode toggle ────────────────────────────────────────────
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('manualBtn').classList.toggle('active', mode === 'manual');
+    document.getElementById('aiBtn').classList.toggle('active', mode === 'ai');
+    if (mode === 'ai') openCamera();
+  }
+
+  // ── Load students via AJAX ─────────────────────────────────
+  function loadStudents() {
+    const cid = document.getElementById('classroom').value;
+    const list = document.getElementById('studentsList');
+    const bar  = document.getElementById('submitBar');
+
+    if (!cid) {
+      list.innerHTML = emptyState('Select a classroom to load students');
+      bar.classList.remove('show');
+      return;
+    }
+
+    list.innerHTML = emptyState('Loading…');
+
+    fetch(`/api/students/?classroom_id=${cid}`)
+      .then(r => r.json())
+      .then(data => {
+        studentsData = data.students;
+        attendanceState = {};
+        studentsData.forEach(s => attendanceState[s.id] = true);
+        renderStudents();
+        document.getElementById('countLabel').textContent = `(${studentsData.length})`;
+        bar.classList.add('show');
+        updateSummary();
+      })
+      .catch(() => {
+        list.innerHTML = emptyState('⚠ Failed to load students');
+      });
+  }
+
+  function emptyState(msg) {
+    return `<div class="empty"><p>${msg}</p></div>`;
+  }
+
+  // ── Render student rows ────────────────────────────────────
+  function renderStudents() {
+    const list = document.getElementById('studentsList');
+    if (!studentsData.length) {
+      list.innerHTML = emptyState('No students found in this class');
+      return;
+    }
+
+    list.innerHTML = studentsData.map(s => {
+      const initials = s.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+      const present  = attendanceState[s.id];
+      return `
+        <div class="student-row" id="row-${s.id}">
+          <div class="student-left">
+            <div class="avatar">${initials}</div>
+            <div>
+              <div class="student-name">${s.name}</div>
+              <div class="student-roll">Roll ${s.roll_number}</div>
+            </div>
+          </div>
+          <div class="toggle-wrap">
+            <span class="status-label ${present?'p':'a'}" id="lbl-${s.id}">${present?'Present':'Absent'}</span>
+            <label class="switch">
+              <input type="checkbox" name="present_${s.id}" id="chk-${s.id}"
+                ${present?'checked':''} onchange="toggle(${s.id})">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function toggle(id) {
+    attendanceState[id] = !attendanceState[id];
+    const lbl = document.getElementById(`lbl-${id}`);
+    lbl.textContent = attendanceState[id] ? 'Present' : 'Absent';
+    lbl.className   = `status-label ${attendanceState[id]?'p':'a'}`;
+    updateSummary();
+  }
+
+  function markAllPresent() {
+    Object.keys(attendanceState).forEach(id => {
+      attendanceState[id] = true;
+      const chk = document.getElementById(`chk-${id}`);
+      const lbl = document.getElementById(`lbl-${id}`);
+      if (chk) chk.checked = true;
+      if (lbl) { lbl.textContent = 'Present'; lbl.className = 'status-label p'; }
+    });
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const total   = Object.keys(attendanceState).length;
+    const present = Object.values(attendanceState).filter(Boolean).length;
+    const absent  = total - present;
+    const pct     = total ? Math.round(present/total*100) : 0;
+
+    document.getElementById('pCount').textContent = present;
+    document.getElementById('aCount').textContent = absent;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLbl').textContent  = `${pct}% attendance rate`;
+  }
+
+  // ── AI Camera ──────────────────────────────────────────────
+  function openCamera() {
+    document.getElementById('cameraModal').classList.add('open');
+    document.getElementById('aiResult').style.display = 'none';
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        cameraStream = stream;
+        document.getElementById('cameraVideo').srcObject = stream;
+      })
+      .catch(() => alert('Camera access denied. Please allow camera permission.'));
+  }
+
+  function closeCamera() {
+    document.getElementById('cameraModal').classList.remove('open');
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(t => t.stop());
+      cameraStream = null;
+    }
+    setMode('manual');
+  }
+
+  function captureAndDetect() {
+    const cid = document.getElementById('classroom').value;
+    const sid = document.getElementById('subject').value;
+
+    if (!cid || !sid) {
+      alert('Please select Classroom and Subject first, then re-open AI Camera.');
+      return;
+    }
+
+    const video  = document.getElementById('cameraVideo');
+    const canvas = document.getElementById('cameraCanvas');
+    canvas.width  = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    const imageData = canvas.toDataURL('image/jpeg');
+
+    const resultDiv = document.getElementById('aiResult');
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = '🔍 Detecting faces…';
+
+    fetch('/api/ai-detect/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken'),
+      },
+      body: JSON.stringify({ image: imageData, classroom_id: cid, subject_id: sid }),
+    })
+    .then(r => r.json())
+    .then(data => {
+      resultDiv.innerHTML = `
+        <div class="r-present">✓ Present (${data.present.length}): ${data.present.join(', ') || '—'}</div>
+        <div class="r-absent" style="margin-top:6px">✗ Absent (${data.absent.length}): ${data.absent.join(', ') || '—'}</div>
+        <div style="margin-top:10px;font-size:12px;color:var(--muted)">Attendance saved automatically.</div>
+      `;
+      // Sync toggle UI
+      if (studentsData.length) {
+        const presentSet = new Set(data.present);
+        studentsData.forEach(s => {
+          attendanceState[s.id] = presentSet.has(s.name);
+        });
+        renderStudents();
+        updateSummary();
+      }
+    })
+    .catch(() => {
+      resultDiv.innerHTML = '⚠ Detection failed. Check console.';
+    });
+  }
+
+  function getCookie(name) {
+    const m = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+    return m ? m[2] : '';
+  }
+</script>
+
+</body>
+</html>

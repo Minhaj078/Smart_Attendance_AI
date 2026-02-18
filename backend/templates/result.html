@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance Saved — Smart Attendance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --bg:#0f0f1a; --surface:#16162a; --border:rgba(255,255,255,0.08);
+      --text:#f1f5f9; --muted:#64748b; --green:#10b981; --red:#ef4444;
+      --indigo:#4f46e5; --violet:#7c3aed;
+    }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+
+    .card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:20px; padding:48px 40px; max-width:480px; width:100%; text-align:center;
+    }
+
+    .icon {
+      width:64px; height:64px; border-radius:18px;
+      background:rgba(16,185,129,0.15);
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 24px;
+    }
+    .icon svg { width:32px; height:32px; color:var(--green); }
+
+    h1 { font-size:22px; font-weight:700; margin-bottom:6px; }
+    .sub { font-size:14px; color:var(--muted); margin-bottom:28px; }
+
+    .info-row { display:flex; justify-content:center; gap:24px; margin-bottom:28px; }
+    .info-chip {
+      padding:8px 16px;
+      background:rgba(255,255,255,0.05); border:1px solid var(--border);
+      border-radius:8px; font-size:13px; color:var(--muted);
+    }
+    .info-chip strong { color:var(--text); }
+
+    /* absentees */
+    .absentees { text-align:left; }
+    .absentees-title { font-size:14px; font-weight:600; color:var(--muted); margin-bottom:12px; text-transform:uppercase; letter-spacing:.05em; }
+
+    .absent-list { list-style:none; display:flex; flex-direction:column; gap:8px; }
+    .absent-list li {
+      display:flex; align-items:center; gap:10px;
+      background:rgba(239,68,68,0.07); border:1px solid rgba(239,68,68,0.15);
+      border-radius:8px; padding:10px 14px; font-size:14px;
+    }
+    .absent-list li::before { content:'✗'; color:var(--red); font-weight:700; }
+
+    .all-present {
+      padding:16px; border-radius:10px;
+      background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.2);
+      color:var(--green); font-size:14px; font-weight:500;
+    }
+
+    .actions { display:flex; gap:10px; justify-content:center; margin-top:28px; }
+    .btn {
+      padding:12px 24px; border-radius:10px;
+      font-size:14px; font-weight:600; font-family:'Inter',sans-serif;
+      cursor:pointer; border:none; text-decoration:none;
+      transition:opacity 0.2s, transform 0.15s;
+    }
+    .btn:hover { opacity:.88; transform:translateY(-1px); }
+    .btn-primary { background:linear-gradient(135deg, var(--indigo), var(--violet)); color:#fff; }
+    .btn-ghost {
+      background:rgba(255,255,255,0.06); border:1px solid var(--border);
+      color:var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+    </div>
+
+    <h1>Attendance Saved</h1>
+    <p class="sub">Session recorded successfully.</p>
+
+    <div class="info-row">
+      <div class="info-chip">📚 <strong>{{ classroom }}</strong></div>
+      <div class="info-chip">📖 <strong>{{ subject }}</strong></div>
+    </div>
+
+    <div class="absentees">
+      {% if absentees %}
+        <div class="absentees-title">Absent Students ({{ absentees|length }})</div>
+        <ul class="absent-list">
+          {% for name in absentees %}
+            <li>{{ name }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="all-present">🎉 Everyone is present today!</div>
+      {% endif %}
+    </div>
+
+    <div class="actions">
+      <a href="{% url 'attendance' %}" class="btn btn-primary">+ New Session</a>
+      <a href="{% url 'dashboard' %}" class="btn btn-ghost">Dashboard</a>
+    </div>
+  </div>
+</body>
+</html>
